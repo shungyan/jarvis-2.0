@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Realtime Agent</title>
+</head>
+<body>
+    <h1>Realtime Agent</h1>
+    <button id="startBtn">Start Recording</button>
+    <button id="stopBtn">Stop Recording</button>
+    <p>Status: <span id="status">Idle</span></p>
+    <p>Transcription:</p>
+    <div id="Chat" style="border:1px solid #ccc; padding:10px; width:500px; height:150px; overflow:auto;"></div>
+
+    <script>
+        const ws = new WebSocket("ws://localhost:1234/ws");
+        const status = document.getElementById("status");
+        const transcriptionDiv = document.getElementById("transcription");
+
+        ws.onmessage = (event) => {
+            // Append with <br> instead of \n
+            transcriptionDiv.innerHTML += "<br>" + event.data;
+            transcriptionDiv.scrollTop = transcriptionDiv.scrollHeight; // auto-scroll
+        };
+
+        document.getElementById("startBtn").onclick = () => {
+            ws.send("start");
+            status.textContent = "Recording...";
+        };
+
+        document.getElementById("stopBtn").onclick = () => {
+            ws.send("stop");
+            status.textContent = "Stopped";
+        };
+    </script>
+</body>
+</html>
